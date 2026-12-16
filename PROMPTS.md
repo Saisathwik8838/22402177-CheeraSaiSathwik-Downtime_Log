@@ -35,4 +35,16 @@ Inspect @src/routes/index.js and existing route files. Implement any missing API
 5. POST /api/shifts/signoff — save an immutable shift snapshot for supervisor Anitha (PIN 4444).
 6. POST /api/stops/:stopId/amend — post-sign-off supervisor edit requiring a reason, preserving the signed-off snapshot untouched and recording (old_value, new_value, changed_by, reason, timestamp) in the audit log.
 
+## Prompt 3
+  Inspect @src/routes/index.js and @server.js. Build the lightweight static PWA inside @public/ (index.html, app.js, styles.css, manifest.json, sw.js) matching the exact API routes already registered in @src/routes/. Optimize for 2018 2GB RAM Android tablets with zero PII stored locally. No explanations, code only:
+- PIN login (1111-5555) and Cell selector (C1-C6) with large >=56px glove-friendly buttons.
+- Operator screen: 2-tap Reason + Sub-Reason tagging, optional/required extra input fields (PN-XXXXX or >=10 char comment), visible Online/Offline status banner, localStorage offline queue, and Sync Now button.
+- Supervisor screen (Anitha): resolve tag conflicts, split stops, merge adjacent stops, sign off shift, and submit post-sign-off amendments with a required reason.
+- Manager live screen (Suresh): auto-refreshing view of top downtime drivers per shift, % tagged, signed-off snapshots, and post-sign-off audit log.
+
+
+## Final testing Prompt 
+
+Write a fast automated test script testing the sample stops (S-1001 to S-1009: shift-boundary slicing, S-1008+S-1009 merge, stop split, conflict detection, offline sync, and post-sign-off audit trail) and run it. Also create README.md (exact setup/HTTPS/run steps on :8080 plus step-by-step instructions to simulate offline tagging, reconnect, and verify sync) and DECISIONS.md (with top summary: What works / What partly works / What I did not do, ADR records, and Where the AI was wrong and how I caught it). Keep output concise.
+
 
