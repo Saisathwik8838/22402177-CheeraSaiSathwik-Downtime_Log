@@ -40,6 +40,16 @@ npm run cert         # self-signed HTTPS cert for the LAN (openssl required)
 exist; otherwise it falls back to HTTP with a warning. `localhost` is a secure context,
 so the PWA installs without trusting a certificate during grading.
 
+| Env var | Default | Purpose |
+|---|---|---|
+| `PORT` | `8080` | listen port |
+| `HOST` | `0.0.0.0` | bind address (LAN exposes the tablets) |
+| `DB_PATH` | `data/downtime.db` | SQLite file |
+| `SESSION_SECRET` | generated into `data/session.secret` | cookie signing key |
+| `ALLOW_HTTP` | unset | force HTTP even when certs exist (localhost dev) |
+| `TLS_KEY` / `TLS_CERT` | `certs/server.key` / `.crt` | certificate paths |
+| `LOG_LEVEL` | `info` | pino level |
+
 ## What is seeded
 
 Taxonomy v3 is committed as data, not code: `taxonomy_versions` + `reason_codes`
