@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Unit-2 Downtime Log</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230f172a'/%3E%3Cpath d='M14 18h36v8H14zm0 12h25v8H14zm0 12h36v8H14z' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-title">Unit-2 Downtime Log</span>
+      <span id="net-banner" class="net-banner net-online">ONLINE</span>
+      <span id="session-badge" class="muted hidden"></span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-sync-now" type="button" class="btn btn-primary hidden">Sync Now (<span id="queue-count">0</span>)</button>
+      <button id="btn-logout" type="button" class="btn btn-ghost hidden">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="global-msg" class="alert hidden" role="status"></div>
+
+    <!-- LOGIN VIEW -->
+    <section id="view-login" class="card">
+      <h1 class="card-title">Shop-Floor Sign In</h1>
+      <div class="login-grid">
+        <div>
+          <div class="field">
+            <label>1. Select Cell (Tablet)</label>
+            <div id="cell-selector" class="cell-grid">
+              <button type="button" class="btn btn-selected" data-cell="C1" data-tablet="TAB-C1">C1</button>
+              <button type="button" class="btn" data-cell="C2" data-tablet="TAB-C2">C2</button>
+              <button type="button" class="btn" data-cell="C3" data-tablet="TAB-C3">C3</button>
+              <button type="button" class="btn" data-cell="C4" data-tablet="TAB-C4">C4</button>
+              <button type="button" class="btn" data-cell="C5" data-tablet="TAB-C5">C5</button>
+              <button type="button" class="btn" data-cell="C6" data-tablet="TAB-C6">C6</button>
+            </div>
+          </div>
+          <p id="selected-tablet-label" class="muted">Active tablet: <span class="mono">TAB-C1</span> (Cell C1)</p>
+        </div>
+
+        <div>
+          <div class="field">
+            <label for="pin-input">2. Enter 4-Digit PIN</label>
+            <div id="pin-display" class="pin-display" aria-live="polite">----</div>
+            <input id="pin-input" type="password" inputmode="numeric" maxlength="4" class="input hidden" aria-label="4-digit PIN" />
+          </div>
+          <div id="pin-keypad" class="keypad">
+            <button type="button" class="btn" data-digit="1">1</button>
+            <button type="button" class="btn" data-digit="2">2</button>
+            <button type="button" class="btn" data-digit="3">3</button>
+            <button type="button" class="btn" data-digit="4">4</button>
+            <button type="button" class="btn" data-digit="5">5</button>
+            <button type="button" class="btn" data-digit="6">6</button>
+            <button type="button" class="btn" data-digit="7">7</button>
+            <button type="button" class="btn" data-digit="8">8</button>
+            <button type="button" class="btn" data-digit="9">9</button>
+            <button type="button" class="btn btn-ghost" data-action="clear">Clear</button>
+            <button type="button" class="btn" data-digit="0">0</button>
+            <button type="button" class="btn btn-ghost" data-action="back">Del</button>
+          </div>
+          <div style="margin-top: 10px;">
+            <button id="btn-login" type="button" class="btn btn-primary" style="width: 100%;">Unlock Terminal</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROLE NAV -->
+    <nav id="role-tabs" class="nav-tabs hidden">
+      <button type="button" class="btn" data-tab="operator">Operator Capture</button>
+      <button type="button" class="btn hidden" data-tab="supervisor">Supervisor Workbench</button>
+      <button type="button" class="btn hidden" data-tab="manager">Manager Live</button>
+    </nav>
+
+    <!-- OPERATOR VIEW -->
+    <section id="view-operator" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+            <h2 class="card-title" style="margin: 0;">Stops — <span id="op-cell-title">C1</span></h2>
+            <button id="btn-op-refresh" type="button" class="btn">Refresh</button>
+          </div>
+          <div class="nav-tabs">
+            <button type="button" class="btn btn-selected" data-op-filter="all">All</button>
+            <button type="button" class="btn" data-op-filter="untagged">Untagged</button>
+            <button type="button" class="btn" data-op-filter="attention">Provisional / Conflict</button>
+          </div>
+          <div id="op-stop-list" class="stop-list"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">2-Tap Tagging</h2>
+          <p id="op-selected-summary" class="muted">Select a stop on the left to tag.</p>
+          <div id="op-tag-panel" class="hidden">
+            <div class="field">
+              <label>Optional / Required Extra Input (Omit to save provisional)</label>
+              <div class="grid-2">
+                <input id="op-part-number" type="text" class="input mono" placeholder="Part No: PN-12345" />
+                <input id="op-comment" type="text" class="input" placeholder="Comment (>= 10 chars)" />
+              </div>
+            </div>
+
+            <div id="op-step-1">
+              <div class="field">
+                <label>Tap 1 — Select Reason Category</label>
+                <div id="op-reason-grid" class="reason-grid"></div>
+              </div>
+            </div>
+
+            <div id="op-step-2" class="hidden">
+              <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+                <strong id="op-parent-label"></strong>
+                <button id="btn-op-back" type="button" class="btn">Back to Reasons</button>
+              </div>
+              <div class="field">
+                <label>Tap 2 — Select Sub-Reason</label>
+                <div id="op-subreason-grid" class="reason-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
+          <div class="row" style="justify-content: space-between;">
+            <strong>Offline Queue (<span id="op-queue-count">0</span>)</strong>
+            <button id="btn-op-sync" type="button" class="btn btn-primary">Sync Now</button>
+          </div>
+          <div id="op-queue-list" class="muted" style="margin-top: 8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPERVISOR VIEW -->
+    <section id="view-supervisor" class="hidden">
+      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+        <h2 class="card-title" style="margin: 0;">Supervisor Workbench (Anitha)</h2>
+        <button id="btn-sup-refresh" type="button" class="btn">Refresh Data</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- Conflicts & Incomplete Review -->
+        <div class="card">
+          <h3 class="card-title">Conflicts &amp; Provisional Tags</h3>
+          <div id="sup-conflicts-list" class="stop-list"></div>
+        </div>
+
+        <!-- Split Stop -->
+        <div class="card">
+          <h3 class="card-title">Split Stop (2 Consecutive Intervals)</h3>
+          <form id="form-split">
+            <div class="field">
+              <label for="split-stop-id">Stop</label>
+              <select id="split-stop-id" class="select"></select>
+            </div>
+            <p id="split-window-info" class="muted"></p>
+            <div class="field">
+              <label for="split-cut-mins">First Segment Duration (minutes)</label>
+              <input id="split-cut-mins" type="number" min="1" step="1" class="input" required />
+            </div>
+            <div class="field">
+              <label for="split-code-1">Segment 1 Reason</label>
+              <select id="split-code-1" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="split-extra-1">Segment 1 PN-##### / Comment (optional)</label>
+              <input id="split-extra-1" type="text" class="input" placeholder="PN-12345 or comment >=10 chars" />
+            </div>
+            <div class="field">
+              <label for="split-code-2">Segment 2 Reason (distinct)</label>
+              <select id="split-code-2" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="split-extra-2">Segment 2 PN-##### / Comment (optional)</label>
+              <input id="split-extra-2" type="text" class="input" placeholder="PN-12345 or comment >=10 chars" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Split Stop</button>
+          </form>
+        </div>
+
+        <!-- Merge Blips / Adjacent Stops -->
+        <div class="card">
+          <h3 class="card-title">Merge Adjacent Stops</h3>
+          <form id="form-merge">
+            <div class="field">
+              <label>Select 2+ Adjacent Stops (same machine, &le; 5 min gap)</label>
+              <div id="merge-candidates" class="stop-list"></div>
+            </div>
+            <div class="field">
+              <label for="merge-code">Merged Reason</label>
+              <select id="merge-code" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="merge-extra">PN-##### or Comment (optional)</label>
+              <input id="merge-extra" type="text" class="input" placeholder="PN-12345 or comment >=10 chars" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Merge Selected Stops</button>
+          </form>
+        </div>
+
+        <!-- Sign-off & Post-Sign-off Amendment -->
+        <div class="card">
+          <h3 class="card-title">Shift Sign-Off &amp; Post-Sign-Off Amend</h3>
+          <div class="field">
+            <label for="sup-shift-id">Shift</label>
+            <select id="sup-shift-id" class="select"></select>
+          </div>
+          <div id="sup-shift-summary" class="muted" style="margin-bottom: 10px;"></div>
+          <button id="btn-signoff" type="button" class="btn btn-ok" style="width: 100%; margin-bottom: 14px;">Sign Off Shift (Immutable Snapshot)</button>
+
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
+          <h4 style="margin: 0 0 8px;">Post-Sign-Off Amendment</h4>
+          <form id="form-amend">
+            <div class="field">
+              <label for="amend-stop-id">Stop in Signed-Off Shift</label>
+              <select id="amend-stop-id" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="amend-code">New Reason</label>
+              <select id="amend-code" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="amend-extra">PN-##### or Comment (optional)</label>
+              <input id="amend-extra" type="text" class="input" placeholder="PN-12345 or comment >=10 chars" />
+            </div>
+            <div class="field">
+              <label for="amend-reason">Amendment Reason (required, &ge; 10 chars)</label>
+              <textarea id="amend-reason" class="textarea" minlength="10" required placeholder="Explain why this signed-off stop is being amended..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-danger" style="width: 100%;">Submit Amendment</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANAGER LIVE VIEW -->
+    <section id="view-manager" class="hidden">
+      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+        <div>
+          <h2 class="card-title" style="margin: 0;">Manager Live Overview (Suresh)</h2>
+          <span id="mgr-last-refresh" class="muted">Auto-refresh: 15s</span>
+        </div>
+        <div class="row">
+          <select id="mgr-shift-select" class="select" style="width: auto; min-width: 170px;"></select>
+          <button id="btn-mgr-refresh" type="button" class="btn">Refresh Now</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="mgr-kpis" class="kpi-grid"></div>
+        <div class="field" style="margin-bottom: 0;">
+          <label>Tagging Coverage (% Tagged)</label>
+          <div class="progress-track">
+            <div id="mgr-coverage-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Top Downtime Drivers</h3>
+          <div id="mgr-drivers"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Signed-Off Snapshots</h3>
+          <div id="mgr-snapshots"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <h3 class="card-title" style="margin: 0;">Post-Sign-Off Amendments &amp; Audit Log</h3>
+          <span id="mgr-chain-badge" class="pill pill-open">Chain: pending</span>
+        </div>
+        <div id="mgr-amendments" style="margin-bottom: 14px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Event</th>
+                <th>Target</th>
+                <th>Actor</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="mgr-audit-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

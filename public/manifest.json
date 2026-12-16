@@ -1,0 +1,19 @@
+{
+  "name": "Unit-2 Downtime Log",
+  "short_name": "Downtime Log",
+  "description": "Offline-first CNC shop-floor downtime log for Unit-2",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='28' fill='%230f172a'/%3E%3Cpath d='M42 54h108v24H42zm0 36h76v24H42zm0 36h108v24H42z' fill='%23f59e0b'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
