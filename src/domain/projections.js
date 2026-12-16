@@ -29,9 +29,16 @@ export function rebuildStopCurrent(db, stopId) {
     )
     .all(stopId);
 
+  // A supervisor amendment outranks ordinary tags: it is the explicit,
+  // audited correction, so it becomes the single effective vote (DESIGN.md D3).
+  const amendmentEvents = tagEvents.filter((event) => Boolean(parsePayload(event).amendment_id));
+  const effectiveEvents = amendmentEvents.length
+    ? [amendmentEvents[amendmentEvents.length - 1]]
+    : tagEvents;
+
   // One vote per human: a later revision replaces that actor's earlier tag.
   const latestByActor = new Map();
-  for (const event of tagEvents) {
+  for (const event of effectiveEvents) {
     const actorKey = event.actor_user_id ?? event.tablet_id ?? 'anonymous';
     latestByActor.set(actorKey, event);
   }
@@ -77,6 +84,21 @@ export function rebuildStopCurrent(db, stopId) {
   }
 
   // An open stop is reported as open regardless of its tag: its duration is unknown.
+  // A supervisor split makes the segment reasons authoritative and resolves any
+  // earlier stop-level conflict by explicit, audited action.
+  const activeSegments = db
+    .prepare(
+      'SELECT reason_code, taxonomy_version FROM stop_segments WHERE stop_id = ? AND superseded_by IS NULL',
+    )
+    .all(stopId);
+
+  if (stop.status !== 'open' && activeSegments.length > 0 && activeSegments.every((s) => s.reason_code)) {
+    const segmentCodes = new Set(activeSegments.map((s) => s.reason_code));
+    status = 'tagged';
+    reasonCode = segmentCodes.size === 1 ? [...segmentCodes][0] : null;
+    taxonomyVersion = activeSegments[0].taxonomy_version ?? taxonomyVersion;
+  }
+
   if (stop.status === 'open') status = 'open';
 
   db.prepare(
@@ -261,7 +283,10 @@ export function getStopDetail(db, stopId) {
 
   const current = db.prepare('SELECT * FROM stop_current WHERE stop_id = ?').get(stopId) ?? null;
   const segments = db
-    .prepare('SELECT * FROM stop_segments WHERE stop_id = ? ORDER BY start_utc')
+    .prepare('SELECT * FROM stop_segments WHERE stop_id = ? AND superseded_by IS NULL ORDER BY start_utc')
+    .all(stopId);
+  const supersededSegments = db
+    .prepare('SELECT * FROM stop_segments WHERE stop_id = ? AND superseded_by IS NOT NULL ORDER BY start_utc')
     .all(stopId);
   const tags = db
     .prepare(
@@ -275,5 +300,5 @@ export function getStopDetail(db, stopId) {
     .all(stopId)
     .map((e) => ({ ...e, payload: parsePayload(e) }));
 
-  return { ...stop, current, segments, tags };
+  return { ...stop, current, segments, superseded_segments: supersededSegments, tags };
 }

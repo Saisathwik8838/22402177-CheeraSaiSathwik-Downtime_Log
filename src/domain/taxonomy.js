@@ -75,7 +75,23 @@ export function resolveCode(db, version, code) {
 
 export function isKnownVersion(db, version) {
   if (!Number.isInteger(version)) return false;
-  return Boolean(db.prepare('SELECT 1 FROM taxonomy_versions WHERE version = ?').get(version));
+  return Boolean(
+    db
+      .prepare("SELECT 1 FROM taxonomy_versions WHERE version = ? AND status IN ('published', 'retired')")
+      .get(version),
+  );
+}
+
+export function getCodeMap(db, fromVersion, toVersion) {
+  if (!Number.isInteger(fromVersion) || !Number.isInteger(toVersion)) return [];
+  return db
+    .prepare(
+      `SELECT from_version, from_code, to_version, to_code
+         FROM taxonomy_code_map
+        WHERE from_version = ? AND to_version = ?
+        ORDER BY from_code`,
+    )
+    .all(fromVersion, toVersion);
 }
 
 /**

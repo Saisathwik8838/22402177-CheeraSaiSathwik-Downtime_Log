@@ -15,7 +15,8 @@ Requires Node.js 20+ (tested on 24).
 ```bash
 npm install
 npm start            # http://localhost:8080, seeds itself on first boot
-npm run smoke        # 20 end-to-end checks against the running server
+npm run smoke        # 20 read-path checks against the running server
+npm run test:actions # 14 write-path checks (tag/split/merge/signoff/amend/sync)
 ```
 
 On first boot the database is created at `data/downtime.db` and seeded with:
@@ -30,9 +31,10 @@ On first boot the database is created at `data/downtime.db` and seeded with:
 Useful scripts:
 
 ```bash
-npm run db:reset     # delete the DB file and re-seed from scratch
+npm run db:reset     # stop the server first, then delete and re-seed the DB
 npm run db:seed      # seed only if empty
 npm run db:inspect   # print tables, taxonomy, stops and prorated shift totals
+npm run test:actions # needs a freshly seeded DB (it mutates stops and signs off a shift)
 npm run cert         # self-signed HTTPS cert for the LAN (openssl required)
 ```
 
@@ -86,10 +88,17 @@ All routes except `/api/health` and `/api/feed/stops` require the PIN session co
 | GET | `/api/bootstrap?tablet_id=TAB-C2` | taxonomy snapshot + cell stops + shifts + users + server clock |
 | GET | `/api/stops?cell_id=C2` | stop list with tag status |
 | GET | `/api/stops/:stopId` | stop + tags + segments |
+| POST | `/api/stops/:stopId/tag` | 2-tap tag; provisional when extras are omitted; conflict flag |
+| POST | `/api/stops/:stopId/split` | supervisor splits into two consecutive reasoned segments |
+| POST | `/api/stops/merge` | supervisor merges adjacent stops on one machine |
+| POST | `/api/stops/:stopId/amend` | post-sign-off correction (reason required, snapshot untouched) |
 | POST | `/api/feed/stops` | idempotent feed ingest (`{ stops: [...] }` or array) |
 | GET | `/api/feed/rejects` | malformed feed rows |
 | GET | `/api/shifts?date=2026-11-10` | shift ids (e.g. `2026-11-10#B`) |
 | GET | `/api/reports/shift/:shiftId` | prorated totals, coverage, drivers, boundary stops |
+| POST | `/api/sync` | offline batch: idempotent, version-stamped, returns conflicts |
+| POST | `/api/shifts/signoff` | immutable hashed shift snapshot (supervisor+) |
+| GET | `/api/shifts/:shiftId/signoff` | frozen snapshot, lines and amendment trail |
 | GET | `/api/audit/verify` | recompute the event hash chain (supervisor+) |
 | GET | `/api/audit/events` | recent append-only events (supervisor+) |
 
@@ -120,5 +129,6 @@ scripts/                reset/seed/inspect, smoke test, cert generation
 
 ## Not built yet
 
-Tagging/split/merge endpoints, `/api/sync` offline batch, sign-off + amendments,
-the PWA shell and service worker. See `DECISIONS.md` as implementation progresses.
+The PWA shell and service worker, the supervisor review queue UI, the manager
+live dashboard, and Excel/PDF exports. All write endpoints exist, so the next
+slice is the offline client, not the API.

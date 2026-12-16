@@ -14,7 +14,8 @@
     "db:seed": "node scripts/seed.mjs",
     "db:inspect": "node scripts/inspect-db.mjs",
     "cert": "node scripts/gen-cert.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "test:actions": "node scripts/actions-test.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

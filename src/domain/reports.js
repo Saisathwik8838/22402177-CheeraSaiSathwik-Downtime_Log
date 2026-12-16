@@ -40,11 +40,18 @@ export function buildShiftReport(db, shiftId) {
     machineIds.add(row.machine_id);
     if (row.is_blip) blipMinutes += row.minutes;
 
-    if (row.tag_status === 'conflict') conflictMinutes += row.minutes;
-    else if (!row.reason_code) untaggedMinutes += row.minutes;
-    else taggedMinutes += row.minutes;
+    // Disputed minutes consume machine time but must never influence the Pareto
+    // of drivers (DESIGN.md D2).
+    if (row.tag_status === 'conflict') {
+      conflictMinutes += row.minutes;
+      continue;
+    }
+    if (!row.reason_code) {
+      untaggedMinutes += row.minutes;
+      continue;
+    }
 
-    if (!row.reason_code) continue;
+    taggedMinutes += row.minutes;
 
     const key = row.reason_code;
     const existing = drivers.get(key) ?? {

@@ -256,3 +256,19 @@ BEGIN SELECT RAISE(ABORT, 'amendments are append-only'); END;
 CREATE TRIGGER IF NOT EXISTS amendments_block_delete
 BEFORE DELETE ON amendments
 BEGIN SELECT RAISE(ABORT, 'amendments are append-only'); END;
+
+CREATE TRIGGER IF NOT EXISTS shift_signoffs_block_update
+BEFORE UPDATE ON shift_signoffs
+BEGIN SELECT RAISE(ABORT, 'shift sign-offs are immutable'); END;
+
+CREATE TRIGGER IF NOT EXISTS shift_signoffs_block_delete
+BEFORE DELETE ON shift_signoffs
+BEGIN SELECT RAISE(ABORT, 'shift sign-offs are immutable'); END;
+
+CREATE TRIGGER IF NOT EXISTS audit_chain_block_update
+BEFORE UPDATE ON audit_chain
+BEGIN SELECT RAISE(ABORT, 'audit chain is append-only'); END;
+
+CREATE TRIGGER IF NOT EXISTS audit_chain_block_delete
+BEFORE DELETE ON audit_chain
+BEGIN SELECT RAISE(ABORT, 'audit chain is append-only'); END;

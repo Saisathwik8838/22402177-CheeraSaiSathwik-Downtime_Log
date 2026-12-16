@@ -23,3 +23,16 @@ Now start building the backend on port 8080 using our schema in @DESIGN.md. Set 
 
 _Note: the brief's reason-code table extracts with misaligned columns from the PDF; the v3 reading used for the seed is documented in ASSUMPTIONS.md._
 
+---
+
+## 2026-12-16 14:1x — write endpoints
+
+Inspect @src/routes/index.js and existing route files. Implement any missing API endpoints directly using the existing Fastify + SQLite setup. No explanations, code only:
+1. POST /api/stops/:stopId/tag — 2-tap operator tagging; allow provisional tagging if required extra input (PN- + 5 digits or >=10 char comment) is omitted so glove operators aren't blocked, enforce supervisor-only on Planned maint / No prod, and flag conflicts if another operator already tagged the stop.
+2. POST /api/stops/:stopId/split — supervisor splits a stop into two consecutive intervals with distinct reasons.
+3. POST /api/stops/merge — supervisor merges adjacent blips (e.g., S-1008 + S-1009).
+4. POST /api/sync — process queued offline tag events (handling taxonomy v3/v4 compatibility) and return conflict flags when concurrent tags collide.
+5. POST /api/shifts/signoff — save an immutable shift snapshot for supervisor Anitha (PIN 4444).
+6. POST /api/stops/:stopId/amend — post-sign-off supervisor edit requiring a reason, preserving the signed-off snapshot untouched and recording (old_value, new_value, changed_by, reason, timestamp) in the audit log.
+
+
